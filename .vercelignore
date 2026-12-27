@@ -1,0 +1,9 @@
+/.originals/
+/.qa/
+/AGENTS.md
+/DESIGN.md
+/CONTENT.md
+/PLAN.md
+.env*
+/playwright-report/
+/test-results/

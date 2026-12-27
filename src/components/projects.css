@@ -1,0 +1,105 @@
+.features, .feature {
+  display: grid;
+  gap: 14px;
+}
+.features {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(24px, 2.6vw, 44px);
+}
+.feature {
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  align-items: start;
+}
+.project-print {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 7px;
+  margin-bottom: 8px;
+}
+[data-tone="sage"] { --paper: #cbd4c2; --ink: #465842; }
+[data-tone="sand"] { --paper: #e7d4b4; --ink: #8c532f; }
+[data-tone="rose"] { --paper: #dec2be; --ink: #7c3746; }
+[data-theme="dark"] [data-tone="sage"] { --paper: #394435; --ink: #bdccaa; }
+[data-theme="dark"] [data-tone="sand"] { --paper: #584432; --ink: #e2c197; }
+[data-theme="dark"] [data-tone="rose"] { --paper: #56383e; --ink: #e2adb2; }
+.project-print > * {
+  width: 100%;
+  height: 100%;
+  transition: transform 320ms ease;
+}
+
+/* Preserve the full interface and leave room for the existing hover zoom. */
+.project-print > img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 93%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 4px;
+}
+.index-entry .project-print > img { border-radius: 2px; }
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  color: var(--muted);
+  font: 12px/1.6 "IBM Plex Mono", monospace;
+}
+.tech li:not(:last-child)::after { content: "·"; margin-left: 8px; }
+.work-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr auto;
+  align-items: center;
+  gap: 2.6vw;
+  padding-block: 24px;
+  border-top: 1px solid var(--border);
+}
+.project-row svg { grid-column: -2; grid-row: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .project-row:hover h3, a.index-entry:hover h3 { color: var(--accent); }
+  .work-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.feature, .index-entry):hover .project-print > * { transform: scale(1.035); }
+}
+@media (max-width: 56rem) {
+  .features { grid-template-columns: 1fr; gap: 44px; }
+  .feature { grid-row: auto; grid-template-rows: auto; gap: 12px; }
+  .project-row { grid-template-columns: 1fr auto; gap: 10px; }
+  .project-row :is(p, ul) { grid-column: 1 / -1; }
+}
+
+@media (40rem <= width <= 56rem) {
+  .feature {
+    grid-template-columns: 37% 1fr;
+    column-gap: 4%;
+    row-gap: 8px;
+  }
+  .feature .project-print { grid-row: 1 / span 5; }
+  .feature > :not(.project-print) { grid-column: 2; }
+  .project-row { grid-template-columns: 32% 1fr auto; gap: 8px 4%; }
+  .project-row :is(p, ul) { grid-column: 2; }
+  .project-row h3 { align-self: start; }
+}
+@media (56rem < width < 72rem) {
+  .feature h3 { font-size: clamp(1.7rem, 3vw, 2rem); }
+  .feature .tech { font-size: 11px; gap: 3px 6px; }
+  .feature .tech li::after { margin-left: 6px; }
+}

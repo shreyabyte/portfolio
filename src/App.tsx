@@ -1,67 +1,74 @@
-import React, { useState, useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
+import { usePageMotion } from './hooks/usePageMotion';
+import { pageMeta } from './data/pageMeta';
+import { useTheme } from './hooks/useTheme';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { About } from './components/About';
-import { Skills } from './components/Skills';
 import { Projects } from './components/Projects';
-import { Education } from './components/Education';
 import { Achievements } from './components/Achievements';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { ResumeModal } from './components/ResumeModal';
-import { ThemeMode } from './types';
 
 export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>('dark');
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const navigation = useNavigationType();
+  const positions = useRef(new Map<string, number>());
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme_preference') as ThemeMode;
-    if (savedTheme) {
-      setTheme(savedTheme);
-    }
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    return () => { history.scrollRestoration = previous; };
   }, []);
 
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    localStorage.setItem('theme_preference', nextTheme);
-  };
+  useLayoutEffect(() => {
+    const meta = location.pathname.replace(/\/$/, '') === '/projects' ? pageMeta.projects : pageMeta.home;
+    document.title = meta.title;
+    document.querySelectorAll<HTMLMetaElement>('meta[data-page]').forEach(tag => {
+      tag.content = tag.dataset.page === 'title' ? meta.title : meta.description;
+    });
+
+    const saved = navigation === 'POP' ? positions.current.get(location.key) : undefined;
+    const target = document.getElementById(location.hash.slice(1));
+    if (saved !== undefined) {
+      window.scrollTo(0, saved);
+    } else if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    } else {
+      const top = location.hash === '#top';
+      const smooth = top && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'instant' });
+      if (top) document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true });
+      else if (navigation === 'PUSH') document.querySelector('h1')?.focus({ preventScroll: true });
+    }
+
+    const remember = () => { positions.current.set(location.key, window.scrollY); };
+    remember();
+    window.addEventListener('scroll', remember);
+    return () => window.removeEventListener('scroll', remember);
+  }, [location, navigation]);
+
+  usePageMotion(location.pathname);
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${
-      theme === 'dark' ? 'bg-[#050505] text-[#F5F5F4]' : 'bg-[#F4F4F0] text-[#0A0A0A]'
-    }`}>
-      <Navbar
-        theme={theme}
-        toggleTheme={toggleTheme}
-        openResumeModal={() => setIsResumeOpen(true)}
-      />
-
-      <main>
-        <Hero
-          theme={theme}
-          openResumeModal={() => setIsResumeOpen(true)}
-        />
-        <About theme={theme} />
-        <Skills theme={theme} />
-        <Projects theme={theme} />
-        <Education theme={theme} />
-        <Achievements theme={theme} />
-        <Contact
-          theme={theme}
-          openResumeModal={() => setIsResumeOpen(true)}
-        />
-      </main>
-
-      <Footer theme={theme} />
-
-      <ResumeModal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-        theme={theme}
-      />
-    </div>
+    <>
+      <a href="#main" className="skip-link">Skip to content</a>
+      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      <Routes>
+        <Route path="/" element={
+          <main id="main" tabIndex={-1}>
+            <Hero />
+            <Projects />
+            <Achievements />
+            <Contact />
+          </main>
+        } />
+        <Route path="/projects" element={<ProjectsPage />} />
+      </Routes>
+      <Footer />
+    </>
   );
 }
-

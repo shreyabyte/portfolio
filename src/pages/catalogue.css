@@ -1,0 +1,39 @@
+.catalogue { padding-block: clamp(36px, 4vw, 64px); }
+.catalogue section { margin-top: clamp(36px, 4vw, 60px); }
+.catalogue h2 {
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent);
+}
+.index-entry {
+  display: grid;
+  grid-template-columns: clamp(96px, 10vw, 150px) 1fr 2.4fr;
+  align-items: center;
+  gap: 2.6vw;
+  padding-block: 20px;
+  border-top: 1px solid var(--border);
+}
+.index-entry .project-print { margin: 0; }
+.index-entry h3 {
+  font: 2rem/1.1 "Instrument Serif", Georgia, serif;
+}
+
+.catalogue [data-group="archive"] :is(h2, a) { color: var(--muted); }
+[data-group="archive"] .index-entry {
+  grid-template-columns: 1fr 2.65fr auto;
+  padding-block: 15px;
+}
+[data-group="archive"] h3 { font: 600 15px/1.5 "Manrope", sans-serif; }
+@media (max-width: 56rem) {
+  .index-entry, [data-group="archive"] .index-entry {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  [data-group="featured"] .index-entry { grid-template-columns: 80px 1fr; }
+  [data-group="featured"] .index-entry h3 { font-size: 1.7rem; }
+  .index-entry > svg { grid-row: 1; grid-column: -2; }
+  .index-entry > div:not(.project-print) { grid-column: 1 / -1; }
+}
